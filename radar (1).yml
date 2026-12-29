@@ -1,0 +1,20 @@
+name: radar
+on:
+  schedule: [{cron: "0 10 * * *"}]   # 07h de Brasília
+  workflow_dispatch:
+  issues: {types: [labeled, unlabeled, closed]}
+permissions: {contents: read, issues: write, pages: write, id-token: write}
+concurrency: radar
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p docs && cp index.html docs/ && python3 coletor.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: docs}
+      - uses: actions/deploy-pages@v4
