@@ -1,0 +1,54 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar Salesforce IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--soft:#f4f4f5;--ink:#121315;--mut:#4b4f56;--line:#dcdde0;--a:#b42318;--e:#8a5a10;--c:#17744a}
+@media(prefers-color-scheme:dark){:root{--bg:#161516;--soft:#222123;--ink:#f1f1f2;--mut:#b4b6bb;--line:#3c3b3e;--a:#f07066;--e:#d9a245;--c:#4cc38a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+header b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main{max-width:680px;margin:auto;padding:20px 18px}
+button{font:600 .95rem Inter,system-ui;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:11px 18px;display:inline-flex;align-items:center;gap:8px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button small{opacity:.65}
+.ic{border-radius:10px;padding:8px 14px;font-size:1.2rem}.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+h1{font-size:2rem;margin:14px 0}h2{font-size:1.5rem;margin:30px 0 14px;display:flex;align-items:center;gap:10px}h3{font-size:1.15rem;margin:0 0 8px}p{color:var(--mut);margin:0 0 8px}
+.card{display:block;border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:18px;position:relative;overflow:hidden}
+.head{background:var(--soft)}.head:after{content:"";position:absolute;width:180px;height:180px;right:-90px;top:-90px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 0 34px transparent,0 0 0 36px var(--c);opacity:.12}
+.row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}.row span{display:inline-flex;align-items:center;gap:6px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.bar{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:14px 0}
+.dot{width:10px;height:10px;border-radius:50%}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gold{color:var(--e);font-weight:700}
+</style></head><body>
+<header><button class="ic" id="menu" aria-label="Menu">☰</button><span class="av">R</span><b><a href="#">Radar Salesforce IA</a></b><button class="ic" id="lupa" aria-label="Buscar">⌕</button></header>
+<main id="app">Carregando…</main>
+<script>
+const G={Alta:["Aplicar agora","a",'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>'],
+"Média":["Estudar em seguida","e",'<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M6 12q6-7 12 0-6 7-12 0z"/><circle cx="12" cy="12" r="1"/>'],
+Baixa:["Contexto","c",'<path d="M2 21h20L12 9zM12 9V2l6 2-6 2"/>']};
+const K=Object.keys(G);let D=[],S="Aprovada",P="",T="",M="",Q="",busca=false,aberto=false;
+const e=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ico=k=>`<svg style="color:var(--${G[k][1]})" viewBox="0 0 24 24">${G[k][2]}</svg>`,dot=k=>`<i class="dot" style="background:var(--${G[k][1]})"></i>`;
+const fmt=(d,o)=>new Date(d+"T12:00").toLocaleDateString("pt-BR",o),longa=d=>fmt(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase()),curta=d=>fmt(d,{day:"numeric",month:"short"}).replace(".",""),mes=m=>fmt(m+"-01",{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase());
+const n=(x,k)=>x.filter(i=>i.relevancia==k).length;
+const resumoBar=x=>`<div class="bar">${K.map(k=>`<span style="flex:${n(x,k)};background:var(--${G[k][1]})"></span>`).join("")}</div><div class="row">${K.map(k=>`<span>${ico(k)}${n(x,k)}</span>`).join("")}<span>${x.length} itens</span></div>`;
+const pill=(g,v,cur,h)=>`<button data-g="${g}" data-v="${e(v)}" aria-pressed="${v===cur}">${h}</button>`;
+const base=()=>D.filter(i=>!S||i.status==S);
+function lista(x){x=x.filter(i=>(!P||i.relevancia==P)&&(!T||i.categoria==T)&&(i.titulo+i.resumo).toLowerCase().includes(Q.toLowerCase()));
+return K.map(k=>{const y=x.filter(i=>i.relevancia==k);return y.length?`<h2>${ico(k)}${G[k][0]} <small>${y.length}</small></h2>`+y.map(i=>`<article class="card"><h3><a href="${/^https?:/.test(i.link)?e(i.link):"#"}" target="_blank" rel="noopener">${e(i.titulo)} ↗</a></h3><p>${e(i.resumo)}</p><small>${e(i.fonte)} · ${e(i.categoria)} · ${curta(i.data)} · ${i.status}</small></article>`).join(""):""}).join("")||"<p>Nada encontrado neste filtro.</p>"}
+function view(){const dia=location.hash.slice(1),B=base();let h="";
+if(aberto)h+=`<div class="pills">${pill("S","Aprovada",S,"Destaques")}${pill("S","Pendente",S,"Pendentes")}${pill("S","",S,"Histórico")}</div>`;
+if(busca)h+=`<input id="q" type="search" placeholder="Buscar" aria-label="Buscar" value="${e(Q)}">`;
+if(dia||busca){const x=dia?B.filter(i=>i.data==dia):B,cats=[...new Set(x.map(i=>i.categoria))];
+h+=`<p><a href="#">⌂</a> › Dias › ${dia?curta(dia):"busca"}</p><h1>Radar${dia?" · "+curta(dia):""}</h1><div class="card head"><h3>${dia?longa(dia):"Todas as datas"}</h3><div class="row">${K.map(k=>`<span>${dot(k)}${n(x,k)} ${G[k][0].toLowerCase()}</span>`).join("")}<span>${x.length} itens · ~${Math.max(1,Math.ceil(x.length/4))} min</span></div><p><br><a href="#"><u>← Todas as edições</u></a></p></div>
+<div class="pills">${pill("P","",P,`Todas <small>${x.length}</small>`)}${K.map(k=>pill("P",k,P,`${dot(k)}${ico(k)}${G[k][0]} <small>${n(x,k)}</small>`)).join("")}</div>
+<div class="pills">${pill("T","",T,"Todos os temas")}${cats.map(c=>pill("T",c,T,`${e(c)} <small>${x.filter(i=>i.categoria==c).length}</small>`)).join("")}</div><div id="it" data-d="${e(dia)}">${lista(x)}</div>`}
+else{const dias=[...new Set(B.map(i=>i.data))].sort().reverse(),meses=[...new Set(dias.map(d=>d.slice(0,7)))],de=d=>B.filter(i=>i.data==d);
+if(!dias.length)h+=`<div class="card head"><h3>Nenhuma notícia ${S=="Aprovada"?"aprovada":""} ainda</h3><p>${D.filter(i=>i.status=="Pendente").length} aguardando curadoria.</p>${pill("S","Pendente",S,"Ver pendentes")}</div>`;
+else{h+=`<a class="card" href="#${dias[0]}"><p class="gold">EDIÇÃO MAIS RECENTE</p><h2 style="margin:0">${longa(dias[0])}</h2>${resumoBar(de(dias[0]))}<p class="gold" style="text-align:right">Ler edição →</p></a><div class="pills">${pill("M","",M,"Todos os meses")}${meses.map(m=>pill("M",m,M,mes(m))).join("")}</div>`;
+h+=meses.filter(m=>!M||m==M).map(m=>`<h2>${mes(m)}</h2>`+dias.filter(d=>d.startsWith(m)).map(d=>`<a class="card" href="#${d}"><h3>${curta(d)}</h3>${resumoBar(de(d))}</a>`).join("")).join("")}}
+app.innerHTML=h;const q=document.getElementById("q");if(q)q.oninput=()=>{Q=q.value;const d=it.dataset.d;it.innerHTML=lista(d?base().filter(i=>i.data==d):base())}}
+app.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const{g,v}=b.dataset;if(g=="S"){S=v;P=T=M="";aberto=false}if(g=="P")P=v;if(g=="T")T=v;if(g=="M")M=v;view()};
+menu.onclick=()=>{aberto=!aberto;view()};lupa.onclick=()=>{busca=!busca;Q="";view();if(busca)document.getElementById("q").focus()};
+onhashchange=()=>{P=T=Q="";busca=false;view();scrollTo(0,0)};
+const ini=j=>{D=j;view()};
+window.DEMO?ini(DEMO):fetch("news.json",{cache:"no-store"}).then(r=>r.json()).then(ini).catch(()=>app.textContent="Sem dados ainda. Rode o workflow no GitHub.");
+</script></body></html>
